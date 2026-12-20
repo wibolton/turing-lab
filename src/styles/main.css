@@ -313,3 +313,11 @@ nav a.coffee { display: flex; align-items: center; gap: 8px; background: #fbbf24
 nav a.coffee:hover { transform: scale(1.05); }
 nav a.coffee span:first-child { font-size: 1.1rem; }
 @media (prefers-reduced-motion: reduce) { nav a.coffee { transition: none; } nav a.coffee:hover { transform: none; } }
+/* Title, links and button share one centre line. */
+nav { align-items: center; }
+nav a.coffee { padding-block: 6px; }
+/* Phones: title and button on the first row, links underneath. */
+@media (max-width: 620px) {
+  nav .brand { flex-basis: auto; }
+  nav a[href='#references'] { order: 1; flex-basis: 100%; }
+}
