@@ -8,15 +8,16 @@ export function App() {
       <nav aria-label="Sections">
         <a className="brand" href="#story">The Turing Lab</a>
         <a href="#references">References</a>
+        <a className="coffee" href="https://www.buymeacoffee.com/willjesuis" target="_blank" rel="noopener noreferrer">
+          <span aria-hidden="true">&#9749;</span>
+          <span>Buy me a coffee</span>
+        </a>
       </nav>
       <main>
         <h1 className="sr-only">The Turing Lab: how patterns form</h1>
         <Story />
         <References />
       </main>
-      <footer className="site-footer">
-        <a href="https://www.buymeacoffee.com/willjesuis" target="_blank" rel="noopener noreferrer">Buy me a coffee</a>
-      </footer>
     </>
   );
 }

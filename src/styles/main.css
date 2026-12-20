@@ -280,10 +280,6 @@ nav button { background: transparent; color: var(--on-navy); border-color: #3d4d
   .story .viewer { position: static; width: 100%; max-width: 17rem; margin-inline: auto; }
 }
 
-/* Footer with the support link. */
-.site-footer { text-align: center; padding: 2rem 1rem 2.5rem; border-top: 1px solid var(--line); margin-top: 2rem; }
-.site-footer a { font-weight: 600; }
-
 /* Predicted and measured spacing under the square. */
 .wavelength { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; margin: 0.8rem 0 0; text-align: center; }
 .wavelength dt { font-size: 0.72rem; opacity: 0.75; line-height: 1.2; }
@@ -311,3 +307,9 @@ nav button { background: transparent; color: var(--on-navy); border-color: #3d4d
 }
 .card .model { grid-template-columns: minmax(0, 1fr); min-width: 0; }
 .card .param input[type='range'] { margin-inline: 0; min-width: 0; }
+
+/* Support button, styled like the one on Word Chain. */
+nav a.coffee { display: flex; align-items: center; gap: 8px; background: #fbbf24; color: #1e1b14; padding: 8px 14px; border-radius: 999px; text-decoration: none; font-weight: 600; font-size: 0.85rem; white-space: nowrap; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15); transition: transform 0.15s ease; }
+nav a.coffee:hover { transform: scale(1.05); }
+nav a.coffee span:first-child { font-size: 1.1rem; }
+@media (prefers-reduced-motion: reduce) { nav a.coffee { transition: none; } nav a.coffee:hover { transform: none; } }
