@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { analyse } from '../simulation/dispersion';
+import { A_RANGE, B_RANGE } from '../simulation/paramMap';
 import { GALLERY } from '../simulation/gallery';
 import { fieldStats } from '../simulation/measure';
 import { SchnakenbergSolver } from '../simulation/solver';
@@ -20,5 +21,16 @@ describe('pattern gallery', () => {
     expect(fieldStats(sim.u).std).toBeGreaterThan(0);
     sim.step(Math.round(40 / (sim.timeStep.dt * GALLERY[0].params.gamma)));
     expect(fieldStats(sim.u).std).toBeGreaterThan(0.2);
+  });
+});
+
+describe('parameter map range', () => {
+  it('contains every ready-made pattern', () => {
+    for (const { params } of GALLERY) {
+      expect(params.a).toBeGreaterThanOrEqual(A_RANGE.min);
+      expect(params.a).toBeLessThanOrEqual(A_RANGE.max);
+      expect(params.b).toBeGreaterThanOrEqual(B_RANGE.min);
+      expect(params.b).toBeLessThanOrEqual(B_RANGE.max);
+    }
   });
 });

@@ -50,11 +50,11 @@ export function waveHeight(field: ArrayLike<number>, N: number, m: number, n: nu
   return top / norm;
 }
 
-/** Cosine modes carrying the most spatial variance, largest first. */
-export function rankModes(field: ArrayLike<number>, N: number, count = 6): MeasuredMode[] {
+/** Power in each cosine mode (index n·N + m) of the field minus its mean, or null if it is flat. */
+function cosineSpectrum(field: ArrayLike<number>, N: number): { power: Float64Array; total: number } | null {
   const stats = fieldStats(field);
   // Below this the variation is round-off and has no meaningful mode.
-  if (!(stats.std > 1e-9 * Math.max(1, Math.abs(stats.mean)))) return [];
+  if (!(stats.std > 1e-9 * Math.max(1, Math.abs(stats.mean)))) return null;
 
   const cos = new Float64Array(N * N);
   for (let m = 0; m < N; m++) {
@@ -79,6 +79,14 @@ export function rankModes(field: ArrayLike<number>, N: number, count = 6): Measu
       total += s * s;
     }
   }
+  return { power, total };
+}
+
+/** Cosine modes carrying the most spatial variance, largest first. */
+export function rankModes(field: ArrayLike<number>, N: number, count = 6): MeasuredMode[] {
+  const spectrum = cosineSpectrum(field, N);
+  if (!spectrum) return [];
+  const { power, total } = spectrum;
   const found: MeasuredMode[] = [];
   for (let m = 0; m < N; m++) {
     for (let n = m; n < N; n++) {
@@ -87,4 +95,29 @@ export function rankModes(field: ArrayLike<number>, N: number, count = 6): Measu
     }
   }
   return found.sort((a, b) => b.share - a.share).slice(0, count);
+}
+
+/**
+ * Dominant spatial wavelength, as a fraction of the dish width, from the 2D cosine transform
+ * (the Fourier transform suited to zero-flux edges). Mode (m,n) has wavenumber π√(m²+n²),
+ * so its wavelength is 2/√(m²+n²). The radius is averaged, weighted by power, over the modes
+ * with at least a fifth of the strongest mode's power, which leaves out weak harmonics.
+ */
+export function dominantWavelength(field: ArrayLike<number>, N: number): number | null {
+  const spectrum = cosineSpectrum(field, N);
+  if (!spectrum) return null;
+  const { power } = spectrum;
+  let peak = 0;
+  for (let k = 1; k < power.length; k++) peak = Math.max(peak, power[k]);
+  let weight = 0;
+  let radius = 0;
+  for (let n = 0; n < N; n++) {
+    for (let m = 0; m < N; m++) {
+      const p = power[n * N + m];
+      if ((m === 0 && n === 0) || p < 0.2 * peak) continue;
+      weight += p;
+      radius += p * Math.hypot(m, n);
+    }
+  }
+  return weight > 0 ? (2 * weight) / radius : null;
 }

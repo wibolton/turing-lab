@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { explainChange, type ParamKey } from '../simulation/explain';
+import { A_RANGE, B_RANGE } from '../simulation/paramMap';
 import type { Params } from '../simulation/schnakenberg';
 import { ParamSlider } from './ParamSlider';
 
@@ -28,9 +29,9 @@ export function Playground({ params, N, onChange, onRestart }: Props) {
     <fieldset className="model">
       <legend>Play with the settings</legend>
       <ParamSlider symbol="d" name="how much faster v spreads" value={params.d} min={1} max={500} log onChange={set('d')} />
-      <ParamSlider symbol="γ" name="size of the dish" value={params.gamma} min={0.01} max={2000} log onChange={set('gamma')} />
-      <ParamSlider symbol="a" name="supply of u" value={params.a} min={0.01} max={1} onChange={set('a')} />
-      <ParamSlider symbol="b" name="supply of v" value={params.b} min={0.01} max={1.5} onChange={set('b')} />
+      <ParamSlider symbol="γ" name="size of the dish" value={params.gamma} min={0.01} max={10000} log onChange={set('gamma')} />
+      <ParamSlider symbol="a" name="supply of u" value={params.a} min={A_RANGE.min} max={A_RANGE.max} onChange={set('a')} />
+      <ParamSlider symbol="b" name="supply of v" value={params.b} min={B_RANGE.min} max={B_RANGE.max} onChange={set('b')} />
       <div className="why">
         {why ? (
           <>

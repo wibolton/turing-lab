@@ -17,9 +17,11 @@ import { COLOUR_SCALES, colourRange } from '../visualisation/colourScales';
 import { DispersionPlot } from './DispersionPlot';
 import { FieldCanvas } from './FieldCanvas';
 import { MathsBlock } from './MathsBlock';
+import { ParamMap } from './ParamMap';
 import { ParamSlider } from './ParamSlider';
 import { Playground } from './Playground';
 import { Sketch } from './Sketch';
+import { Wavelength } from './Wavelength';
 import { waveField, WAVE_PIXELS } from './waveField';
 
 const STEPS = ['Watch', 'Why', 'Break it', 'Resize it', 'Predict it', 'Play'];
@@ -44,7 +46,7 @@ export function Story() {
   useEffect(() => setSpeed(speed), [speed]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const analysis = useMemo(() => analyse(params, N), [params, N]);
-  const waves = useWaves(sim.frame);
+  const { waves, wavelength } = useWaves(sim.frame);
   const { frame } = sim;
 
   /** Start again with the given settings. */
@@ -180,15 +182,24 @@ export function Story() {
           <button type="button" onClick={() => load({ amplitude: 0 })}>Blank dish</button>
         </div>
         {chosen && <p>{chosen.note}</p>}
-        <Playground
-          params={params}
-          N={N}
-          onChange={(next) => {
-            setPattern(null);
-            setSetup((old) => ({ ...old, config: { ...old.config, params: next } }));
-          }}
-          onRestart={() => load({})}
-        />
+        <div className="explore">
+          <ParamMap
+            params={params}
+            onPick={(a, b) => {
+              setPattern(null);
+              load({ params: { ...params, a, b } });
+            }}
+          />
+          <Playground
+            params={params}
+            N={N}
+            onChange={(next) => {
+              setPattern(null);
+              setSetup((old) => ({ ...old, config: { ...old.config, params: next } }));
+            }}
+            onRestart={() => load({})}
+          />
+        </div>
         <MathsBlock><LimitsMaths /></MathsBlock>
       </>
     );
@@ -204,7 +215,7 @@ export function Story() {
             </li>
           ))}
         </ol>
-        <div className="bench">
+        <div className={step === 5 ? 'bench play' : 'bench'}>
           <div className="viewer">
             <div
               className={step === 5 ? 'dish touchable' : 'dish'}
@@ -228,6 +239,12 @@ export function Story() {
               <button type="button" onClick={() => setSpecies(species === 'u' ? 'v' : 'u')}>show {species === 'u' ? 'v' : 'u'}</button>
             </div>
             {sim.error && <p className="alert" role="alert">{sim.error}</p>}
+            {!wave && (
+              <Wavelength
+                predicted={analysis.regime === 'turing' && analysis.fastest ? (2 * Math.PI) / Math.sqrt(analysis.fastest.q) : null}
+                measured={wavelength}
+              />
+            )}
             <div className="now">
               <p><strong>{single ? 'One wave.' : `${commentary.title}.`}</strong> {single ? single.text : commentary.text}</p>
               <details className="maths-block">

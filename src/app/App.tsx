@@ -14,6 +14,9 @@ export function App() {
         <Story />
         <References />
       </main>
+      <footer className="site-footer">
+        <a href="https://www.buymeacoffee.com/willjesuis" target="_blank" rel="noopener noreferrer">Buy me a coffee</a>
+      </footer>
     </>
   );
 }

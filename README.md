@@ -100,6 +100,10 @@ The build is plain static files with relative paths, so it works at a domain roo
 - One square domain, one model, no saving or sharing.
 - Only checked in one Chromium-based browser. The equations use native MathML.
 
+## Spacing readout and map
+
+Under the square, the fastest-growing wavelength from linear theory is shown beside the dominant wavelength of the simulation, measured with a 2D cosine transform (the Fourier transform suited to zero-flux edges). They need not agree exactly: the dish only fits certain wavelengths and the pattern is nonlinear. Step 6 has a map of the (a, b) plane at the current d and γ; clicking a point runs it.
+
 ## References
 
 - Turing, A. M. (1952). The chemical basis of morphogenesis. *Phil. Trans. R. Soc. Lond. B* 237(641), 37–72.
