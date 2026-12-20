@@ -18,6 +18,9 @@ export function App() {
         <Story />
         <References />
       </main>
+      <footer style={{ padding: '24px 16px', fontSize: '0.8rem', opacity: 0.8 }}>
+        <p>Small print: this site counts visits with <a href="https://www.goatcounter.com/" rel="noopener noreferrer">GoatCounter</a>, a privacy-friendly counter that doesn't use cookies or follow you around other sites.</p>
+      </footer>
     </>
   );
 }
