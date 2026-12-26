@@ -62,7 +62,6 @@ export class SchnakenbergSolver {
     this.timeStep = chooseTimeStep(params, this.h, this.dtFraction);
   }
 
-  /** Advance up to `count` steps; stops early on blow-up. */
   /** Add half as much u again in a small disc, like a drop on the dish. */
   poke(x: number, y: number, radius = 0.04): void {
     const { N } = this;
@@ -73,6 +72,7 @@ export class SchnakenbergSolver {
     }
   }
 
+  /** Advance up to `count` steps; stops early on blow-up. */
   step(count = 1): void {
     for (let s = 0; s < count && this.status === 'ok'; s++) this.singleStep();
   }

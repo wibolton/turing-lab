@@ -28,9 +28,9 @@ on the unit square with zero-flux (Neumann) edges. All quantities are dimensionl
 | Symbol | Meaning | Control range |
 |---|---|---|
 | `a` | source of u | 0.01 to 1 |
-| `b` | source of v | 0.01 to 1.5 |
+| `b` | source of v | 0.01 to 2 |
 | `d` | D_v / D_u, a ratio of diffusion coefficients | 1 to 500 |
-| `γ` | reaction strength relative to diffusion, γ = L²k₂/D_u | 0.01 to 2000 |
+| `γ` | reaction strength relative to diffusion, γ = L²k₂/D_u | 0.01 to 10000 |
 
 The γ range goes well beyond 100 because, on a unit square, interesting patterns need γ in the hundreds.
 
@@ -57,9 +57,9 @@ A positive growth rate predicts only that a small disturbance initially grows. I
 - **Space:** cell-centred N×N grid, h = 1/N, five-point Laplacian. A ghost value equals the adjacent edge value, so the flux through every boundary face is exactly zero, corners included. Diffusion conserves mass and the discrete cosine modes are exact eigenvectors.
 - **Time:** forward Euler.
 - **Time step:** diffusion alone requires Δt ≤ h²/(4 max(1, d)). The default is 0.8 of that, further capped by a heuristic reaction limit 0.2/(γ max(1, |f_u|, u₀²)). The heuristic is evaluated at the equilibrium and guarantees nothing far from it. This is a numerical limit and has nothing to do with Turing stability.
-- **Failure handling:** a run stops, with a message, if any value is non-finite or exceeds 10⁶. Negative concentrations are flagged.
+- **Failure handling:** a run stops, with a message, if any value is non-finite or exceeds 10⁶. The solver records whether any concentration went negative; the page does not show this.
 - **Initial condition:** equilibrium plus smooth noise built from cosine modes m, n < 24 (1% RMS by default), from a seeded generator. The same seed gives the same function on every grid, so resolution comparisons are meaningful. Modes above 23 are not seeded directly.
-- **Cost:** the step shrinks as 1/(N² d), so large grids with large d are slow. The lab shows the achieved rate.
+- **Cost:** the step shrinks as 1/(N² d), so large grids with large d are slow.
 
 ## The page
 
@@ -78,9 +78,8 @@ One square and six steps: watch spots form, why they form, break them (one slide
 - the measured growth rate of one seeded mode against the grid prediction (within 1%);
 - quartering Δt, and refining the grid from 32 to 64, on a representative run;
 - blow-up detection and seed reproducibility;
-- the commentary stages against real runs.
-
-- the commentary stages, slider explanations and ready-made patterns.
+- the commentary stages against real runs, the slider explanations and the ready-made patterns;
+- the spacing measurement and the (a, b) map.
 
 The interface has no automated tests; it was checked by hand in a desktop browser and at a 375 px mobile width.
 
@@ -88,7 +87,7 @@ The interface has no automated tests; it was checked by hand in a desktop browse
 
 The build is plain static files with relative paths, so it works at a domain root or a sub-path.
 
-**GitHub Pages:** push to a repository's `main` branch, then in *Settings → Pages* set *Source* to **GitHub Actions**. `.github/workflows/deploy.yml` lints, tests, builds and publishes. This workflow has not yet been run.
+**GitHub Pages:** push to a repository's `main` branch, then in *Settings → Pages* set *Source* to **GitHub Actions**. `.github/workflows/deploy.yml` lints, tests, builds and publishes.
 
 **Other hosts:** run `npm run build` and upload `dist/`. It must be served over HTTP; opening `index.html` from disk will not start the worker.
 

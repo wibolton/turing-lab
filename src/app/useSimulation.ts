@@ -1,12 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { fieldStats } from '../simulation/measure';
+import type { Sample } from '../simulation/narrate';
 import type { Frame, SimConfig, WorkerRequest, WorkerResponse } from '../simulation/protocol';
 import { createSimulationWorker } from './createWorker';
-
-export interface HistoryPoint {
-  tau: number;
-  std: number;
-}
 
 const MAX_HISTORY = 600;
 
@@ -16,7 +12,7 @@ export function useSimulation(config: SimConfig, resetCount: number) {
   const playing = useRef(false);
   const speed = useRef(5);
   const [frame, setFrame] = useState<Frame | null>(null);
-  const [history, setHistory] = useState<HistoryPoint[]>([]);
+  const [history, setHistory] = useState<Sample[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [isPlaying, setPlaying] = useState(false);
   const latestConfig = useRef(config);
@@ -87,11 +83,6 @@ export function useSimulation(config: SimConfig, resetCount: number) {
       playing.current = false;
       setPlaying(false);
       send({ type: 'pause' });
-    },
-    step: () => {
-      playing.current = false;
-      setPlaying(false);
-      send({ type: 'step' });
     },
     poke: (x: number, y: number) => send({ type: 'poke', x, y }),
     setSpeed: (value: number) => {
