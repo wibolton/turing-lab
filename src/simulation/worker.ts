@@ -12,10 +12,8 @@ let run = 0;
 let playing = false;
 let speed = 5;
 let tau = 0;
-let tauLimit = Infinity;
 let timer: ReturnType<typeof setTimeout> | undefined;
 let lastTick = 0;
-let rate = 0;
 
 function advance(steps: number): void {
   if (!solver) return;
@@ -32,14 +30,10 @@ function post(): void {
     N: solver.N,
     u: Float32Array.from(solver.u),
     v: Float32Array.from(solver.v),
-    time: solver.time,
     tau,
     iterations: solver.iterations,
     status: solver.status,
-    wentNegative: solver.wentNegative,
-    timeStep: solver.timeStep,
     playing,
-    rate: playing ? rate : 0,
   };
   ctx.postMessage(frame, [frame.u.buffer, frame.v.buffer]);
 }
@@ -53,16 +47,14 @@ function tick(): void {
   lastTick = start;
 
   const tauPerStep = solver.timeStep.dt * solver.params.gamma;
-  const tauStart = tau;
   const wanted = Math.max(1, Math.round((speed * elapsed) / tauPerStep));
   let done = 0;
-  while (done < wanted && solver.status === 'ok' && tau < tauLimit && performance.now() - start < BUDGET_MS) {
+  while (done < wanted && solver.status === 'ok' && performance.now() - start < BUDGET_MS) {
     const chunk = Math.min(20, wanted - done);
     advance(chunk);
     done += chunk;
   }
-  if (elapsed > 0) rate = 0.8 * rate + (0.2 * (tau - tauStart)) / elapsed;
-  if (solver.status !== 'ok' || tau >= tauLimit) playing = false;
+  if (solver.status !== 'ok') playing = false;
   post();
   if (playing) timer = setTimeout(tick, Math.max(0, TICK_MS - (performance.now() - start)));
 }
@@ -71,7 +63,6 @@ function play(): void {
   if (!solver || solver.status !== 'ok') return;
   playing = true;
   lastTick = performance.now() - TICK_MS;
-  rate = speed;
   if (timer === undefined) tick();
 }
 
@@ -90,7 +81,6 @@ ctx.onmessage = (event: MessageEvent<WorkerRequest>) => {
         run = msg.run;
         solver = null;
         tau = 0;
-        tauLimit = msg.tauLimit ?? Infinity;
         speed = msg.speed;
         const { params, ...options } = msg.config;
         solver = new SchnakenbergSolver(params, options);
@@ -108,11 +98,6 @@ ctx.onmessage = (event: MessageEvent<WorkerRequest>) => {
         break;
       case 'pause':
         pause();
-        post();
-        break;
-      case 'step':
-        pause();
-        advance(1);
         post();
         break;
       case 'poke':
