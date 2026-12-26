@@ -222,7 +222,8 @@ export function Story() {
               onPointerDown={(e) => {
                 if (step !== 5) return;
                 const box = e.currentTarget.getBoundingClientRect();
-                sim.poke((e.clientX - box.left) / box.width, (e.clientY - box.top) / box.height);
+                // The canvas draws y = 0 at the bottom, so measure y upwards.
+                sim.poke((e.clientX - box.left) / box.width, (box.bottom - e.clientY) / box.height);
                 sim.play();
               }}
             >

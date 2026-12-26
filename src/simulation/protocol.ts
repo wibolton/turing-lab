@@ -17,7 +17,7 @@ export type WorkerRequest =
   | { type: 'play' }
   | { type: 'pause' }
   | { type: 'step' }
-  /** Add a drop of u at (x, y), each in [0, 1). */
+  /** Add a drop of u at (x, y), each in [0, 1], measured from the bottom-left as drawn. */
   | { type: 'poke'; x: number; y: number }
   /** Target rate in reaction time units (γt) per second of wall-clock time. */
   | { type: 'speed'; speed: number };
